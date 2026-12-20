@@ -127,6 +127,17 @@ describe("MOBI/KF8 document module", function()
         doc:close()
     end)
 
+    it("should give up on HUFF/CDIC text that would expand to terabytes", function()
+        -- Without limits, decoding this 5 KB file runs out of memory
+        local doc = DocumentRegistry:openDocument(data_dir .. "mobi-huffbomb.mobi")
+        if doc then
+            doc:render()
+            local html = doc:getHTMLFromXPointer("/body", 0) or doc:getHTMLFromXPointer("/html/body", 0)
+            assert.falsy(html and html:find("AAAA", 1, true))
+            doc:close()
+        end
+    end)
+
     it("should find KF8 flows past the header's text length", function()
         local doc, html = open("kf8-textlength.azw3")
         assert.are.same("EPUB", doc._document:getDocumentFormat())
