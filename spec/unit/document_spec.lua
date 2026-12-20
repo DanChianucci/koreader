@@ -171,6 +171,34 @@ describe("MOBI/KF8 document module", function()
         checkKF8Structure("kf8-insertpos.azw3", "KF8 Insert Position Sample")
     end)
 
+    -- juliet.azw3 is juliet.epub converted by calibre (ebook-convert, default
+    -- options), which adds an HTML table of contents page at the end.
+    it("should read a calibre-made KF8 file like its EPUB source", function()
+        local epub, epub_html = open("juliet.epub")
+        local azw3, azw3_html = open("juliet.azw3")
+        assert.are.same("EPUB", azw3._document:getDocumentFormat())
+        assert.are.same(epub:getProps().title, azw3:getProps().title)
+        assert.falsy(azw3_html:find("kindle:", 1, true))
+        assert.truthy(azw3:getCoverPageImage())
+        local epub_toc = tocTitles(epub)
+        assert.are.same(33, #epub_toc)
+        assert.are.same(epub_toc, tocTitles(azw3))
+        local function words(html)
+            local text = html:gsub("<[^>]*>", " "):gsub("&[^;]+;", " ")
+            local t = {}
+            for w in text:gmatch("%S+") do table.insert(t, w) end
+            return t
+        end
+        local epub_words, azw3_words = words(epub_html), words(azw3_html)
+        -- the same text, followed by calibre's table of contents page
+        assert.truthy(#azw3_words - #epub_words > 0 and #azw3_words - #epub_words < 300)
+        assert.are.same(table.concat(epub_words, " "),
+                        table.concat(azw3_words, " ", 1, #epub_words))
+        assert.are.same("Table of Contents", table.concat(azw3_words, " ", #epub_words + 1, #epub_words + 3))
+        epub:close()
+        azw3:close()
+    end)
+
     it("should not crash on a truncated KF8 file", function()
         local f = assert(io.open(data_dir .. "kf8-structure.azw3", "rb"))
         local data = f:read("*a")
