@@ -10,6 +10,7 @@
 local valid_ext = {
     "epub",
     "fb2",
+    "azw3",
     "mobi",
     "azw",
     "xps",

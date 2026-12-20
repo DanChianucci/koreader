@@ -1626,6 +1626,9 @@ end
 function CreDocument:register(registry)
     registry:addProvider("azw", "application/vnd.amazon.mobi8-ebook", self, 90)
     registry:addProvider("azw", "application/x-mobi8-ebook", self, 90) -- Alternative mimetype for OPDS.
+    -- KF8, converted to EPUB on the fly by crengine.
+    registry:addProvider("azw3", "application/vnd.amazon.mobi8-ebook", self, 90)
+    registry:addProvider("azw3", "application/x-mobi8-ebook", self, 90) -- Alternative mimetype for OPDS.
     registry:addProvider("chm", "application/vnd.ms-htmlhelp", self, 90)
     registry:addProvider("doc", "application/msword", self, 90)
     registry:addProvider("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", self, 90)
